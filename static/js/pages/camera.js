@@ -2,9 +2,9 @@ export default function camera() {
     console.log('Rendering camera page');
     return `
         <h1>Kamera oldal</h1>
-        <p>Ez a kamera oldal tartalma.</p>
+        <p>Kattincs a képre a felvételhez!</p>
         <video id="camera-stream" autoplay playsinline></video>
-        <button id="capture">Kamera felvétel</button>
+        <button id="browse">Kamera felvétel</button>
     `;
 };
 
@@ -27,7 +27,7 @@ export async function startCamera() {
     }
     document.getElementById('camera-stream').addEventListener('click', () => {
         // Handle camera stream click event
-        alert("Kamera streamre kattintva.");
+        //alert("Kamera streamre kattintva.");
         captureImage();
     });
 }
@@ -43,19 +43,47 @@ export async function stopCamera() {
 
 async function captureImage() {
     if (!stream) {
-        console.error("Nincs aktív kamera stream.");
+        console.info("Nincs aktív kamera stream.");
         return;
     }
 
     const video = document.getElementById('camera-stream');
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    const track = stream.getVideoTracks()[0];
+    const imageCapture = new ImageCapture(track);
 
-    const context = canvas.getContext('2d');
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const caps = await imageCapture.getPhotoCapabilities();
+    const blob = await imageCapture.takePhoto({
+        imageWidth: caps.imageWidth.max,
+        imageHeight: caps.imageHeight.max
+        }); 
+    const fd = new FormData();
+    fd.append('kep', blob, generateFilename('jpg'))
+    for (const [key, value] of fd.entries()) {
+        console.log(`${key}:`, value);
+    }
 
-    const imageDataUrl = canvas.toDataURL('image/png');
+    await fetch('/image-upload', {method: 'POST', body: fd});
+    //canvas.width = track.getSettings().width;
+    //canvas.height = track..getSettings().height;
+    //console.info(`${canvas.width} ${canvas.height}`);
+
+    //const context = canvas.getContext('2d');
+    //context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    //const imageDataUrl = canvas.toDataURL('image/png');
     console.log(`Kép rögzítve (x${canvas.width},y${canvas.height})`);
     //alert("Kép rögzítve. Ellenőrizze a konzolt a részletekért.");
+}
+function generateFilename(kiterjesztes = 'jpg') {
+    const most = new Date();
+
+    const ev = most.getFullYear();
+    const honap = String(most.getMonth() + 1).padStart(2, '0'); // A hónapok 0-tól indulnak!
+    const nap = String(most.getDate()).padStart(2, '0');
+    const ora = String(most.getHours()).padStart(2, '0');
+    const perc = String(most.getMinutes()).padStart(2, '0');
+    const masodperc = String(most.getSeconds()).padStart(2, '0');
+
+    return `${ev}${honap}${nap}${ora}${perc}${masodperc}.${kiterjesztes}`;
 }

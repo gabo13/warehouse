@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kameraváltó Teszt</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: #121212;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    video {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 12px;
+      background: #000;
+      margin-bottom: 15px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 500px;
+    }
+    select, button {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+    }
+    select {
+      flex-grow: 1;
+      background: #2c2c2c;
+      color: white;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- iOS Safari miatt a 'playsinline' és 'muted' attribútumok KÖTELEZŐEK! -->
+  <video id="videoPreview" autoplay playsinline muted></video>
+
+  <div class="controls">
+    <select id="cameraSelect">
+      <option value="">Kamerák betöltése...</option>
+    </select>
+    <button id="nextBtn">Következő</button>
+  </div>
+
+  <script>
+    const videoElement = document.getElementById('videoPreview');
+    const cameraSelect = document.getElementById('cameraSelect');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentStream = null;
+    let videoDevices = [];
+
+    // 1. Kamera indítása adott deviceId alapján (vagy alapértelmezett hátlapival)
+    async function startCamera(deviceId = null) {
+      // Meglévő stream leállítása (mobilokon kötelező váltás előtt)
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+      }
+
+      const constraints = {
+        audio: false,
+        video: deviceId 
+          ? { deviceId: { exact: deviceId } } 
+          : { facingMode: 'environment' } // Első indításkor hátlapi kamerát kérünk
+      };
+
+      try {
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        videoElement.srcObject = currentStream;
+
+        // Ha még nem töltöttük be a listát, most megtesszük (már van engedélyünk!)
+        if (videoDevices.length === 0) {
+          await populateCameraList();
+        }
+
+        // A legördülő menü szinkronizálása az épp aktív kamerával
+        const currentTrack = currentStream.getVideoTracks()[0];
+        const currentSettings = currentTrack.getSettings();
+        if (currentSettings.deviceId) {
+          cameraSelect.value = currentSettings.deviceId;
+        }
+
+      } catch (err) {
+        console.error('Hiba a kamera indításakor:', err);
+        alert('Nem sikerült elindítani a kamerát: ' + err.message);
+      }
+    }
+
+    // 2. Elérhető kamerák listázása
+    async function populateCameraList() {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      videoDevices = devices.filter(device => device.kind === 'videoinput');
+
+      cameraSelect.innerHTML = ''; // Lista ürítése
+
+      videoDevices.forEach((device, index) => {
+        const option = document.createElement('option');
+        option.value = device.deviceId;
+        // Ha a böngésző nem ad nevet (pl. régebbi Safari), adunk neki egyet
+        option.text = device.label || `Kamera ${index + 1}`;
+        cameraSelect.appendChild(option);
+      });
+    }
+
+    // Eseménykezelő a legördülő menühöz
+    cameraSelect.addEventListener('change', (event) => {
+      startCamera(event.target.value);
+    });
+
+    // Eseménykezelő a "Következő" gombhoz (gyors léptetéshez)
+    nextBtn.addEventListener('click', () => {
+      if (videoDevices.length < 2) return;
+      const nextIndex = (cameraSelect.selectedIndex + 1) % videoDevices.length;
+      cameraSelect.selectedIndex = nextIndex;
+      startCamera(cameraSelect.value);
+    });
+
+    // Indítás az oldal betöltésekor
+    startCamera();
+  </script>
+</body>
+</html>

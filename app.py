@@ -1,6 +1,9 @@
-from flask import Flask, render_template, send_file
+from flask import Flask, render_template, send_file, request, jsonify
+from os import path
+from subprocess import run
 
 app = Flask(__name__)
+PATH = '/data/data/com.termux/files/home/storage/shared/Pictures/termux'
 
 @app.route('/')
 @app.route('/<path:path>')
@@ -16,5 +19,22 @@ def serve_page(path):
     except FileNotFoundError:
         return "Page not found", 404
 
+@app.route('/test/<page>')
+def cameras(page):
+    return render_template(page)
+
+
+@app.route('/image-upload', methods=['POST'])
+def save_image():
+    f = request.files.get('kep');
+    if f is None or f.filename == '':
+        return jsonify(error='hiba')
+    f.save(path.join(PATH,f.filename))
+    run(["termux-media-scan", PATH])
+    return jsonify(error='none')
+
+
 if __name__ == '__main__':
-    app.run(debug=True, ssl_context='adhoc', host='0.0.0.0', port=5000)
+    #app.run(debug=True, ssl_context='adhoc', host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5000)
+
