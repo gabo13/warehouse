@@ -1,0 +1,10 @@
+WITH RECURSIVE storage_tree AS (
+SELECT id, parent_id, name, name AS path
+ FROM storage WHERE parent_id IS NULL
+UNION ALL
+SELECT s.id, s.parent_id, s.name,
+ st.path || ' / ' || s.name
+FROM storage AS s
+JOIN storage_tree AS st
+ON s.parent_id = st.id
+)
