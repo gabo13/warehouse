@@ -3,8 +3,8 @@ from os import path
 from subprocess import run
 
 app = Flask(__name__)
-PATH = '/data/data/com.termux/files/home/storage/shared/Pictures/termux'
-
+#PATH = '/data/data/com.termux/files/home/storage/shared/Pictures/termux'
+PATH = './'
 @app.route('/')
 @app.route('/<path:path>')
 def index(path=''):
@@ -30,7 +30,7 @@ def save_image():
     if f is None or f.filename == '':
         return jsonify(error='hiba')
     f.save(path.join(PATH,f.filename))
-    run(["termux-media-scan", PATH])
+    #run(["termux-media-scan", PATH])
     return jsonify(error='none')
 
 

@@ -1,19 +1,20 @@
 import item from './pages/item.js';
 import container from './pages/container.js';
 import camera, { startCamera, stopCamera } from './pages/camera.js';
+import main from './pages/main.js';
 
 const routes = {
     '/item': item,
     '/container': container,
     '/camera': camera,
-    '/': item, // Default route
+    '/': main, // Default route
 };
 
 let currentPath = null;
 
 export default async function router() {
     const path = window.location.pathname;
-    const page = routes[path] || item;
+    const page = routes[path] || main;
 
     if (page) {
         if (currentPath === '/camera' && path !== '/camera') {

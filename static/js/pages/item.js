@@ -1,7 +1,7 @@
 export default async function item() {
     console.log('Rendering item page');
     try {
-        const response = await fetch('/pages/item');
+        const response = await fetch('/pages/new_item');
         const html = await response.text();
         return html;
     } catch (error) {

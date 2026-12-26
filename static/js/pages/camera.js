@@ -1,12 +1,14 @@
-export default function camera() {
+export default async function camera() {
     console.log('Rendering camera page');
-    return `
-        <h1>Kamera oldal</h1>
-        <p>Kattincs a képre a felvételhez!</p>
-        <video id="camera-stream" autoplay playsinline></video>
-        <button id="browse">Kamera felvétel</button>
-    `;
-};
+    try {
+        const response = await fetch('/pages/camera');
+        const html = await response.text();
+        return html;
+    } catch (error) {
+        console.error('Error fetching camera page:', error);
+        return '<h1>Error</h1><p>Failed to load camera page.</p>';
+    }
+}
 
 let stream = null;
 
@@ -23,11 +25,11 @@ export async function startCamera() {
         video.srcObject = stream;
 
     } catch (error) {
-        console.error("Kamera indítása sikertelen:", error);
+        alert("Kamera indítása sikertelen:", error);
     }
     document.getElementById('camera-stream').addEventListener('click', () => {
         // Handle camera stream click event
-        //alert("Kamera streamre kattintva.");
+        console.info("Kamera streamre kattintva.");
         captureImage();
     });
 }
@@ -37,7 +39,7 @@ export async function stopCamera() {
         const tracks = stream.getTracks();
         tracks.forEach(track => track.stop());
         stream = null;
-        alert("Kamera leállítva.");
+        //alert("Kamera leállítva.");
     }
 }
 

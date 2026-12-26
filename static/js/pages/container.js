@@ -1,7 +1,11 @@
-export default function container() {
+export default async function container() {
     console.log('Rendering container page');
-    return `
-        <h1>Tároló oldal</h1>
-        <p>Ez a tároló oldal tartalma.</p>
-    `;
-};
+    try {
+        const response = await fetch('/pages/new_container');
+        const html = await response.text();
+        return html;
+    } catch (error) {
+        console.error('Error fetching container page:', error);
+        return '<h1>Error</h1><p>Failed to load container page.</p>';
+    }
+}
