@@ -18,6 +18,7 @@ MOVEMENT_TYPES = {"IN", "OUT", "TRANSFER"}
 
 @contextmanager
 def database():
+    """Provide a foreign-key-enabled SQLite connection with transaction handling."""
     db_path = current_app.config.get("DATABASE", str(DB_PATH))
     connection = sqlite3.connect(db_path)
     connection.row_factory = sqlite3.Row
@@ -33,10 +34,12 @@ def database():
 
 
 def as_dict(row):
+    """Convert a SQLite row to a dictionary, preserving ``None`` for no row."""
     return dict(row) if row is not None else None
 
 
 def json_object():
+    """Return the request JSON object or a 400 response when it is invalid."""
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return None, (jsonify(error="A kérés törzsének JSON objektumnak kell lennie."), 400)
@@ -44,6 +47,7 @@ def json_object():
 
 
 def required_text(data, key, label):
+    """Read and trim a required non-empty string from a request object."""
     value = data.get(key)
     if not isinstance(value, str) or not value.strip():
         return None, (jsonify(error=f"A(z) {label} megadása kötelező."), 400)
@@ -51,6 +55,7 @@ def required_text(data, key, label):
 
 
 def positive_int(value, label):
+    """Validate a value as a strictly positive integer without lossy coercion."""
     if isinstance(value, bool):
         return None, (jsonify(error=f"A(z) {label} pozitív egész szám legyen."), 400)
     try:
@@ -63,10 +68,12 @@ def positive_int(value, label):
 
 
 def not_found(kind):
+    """Build a localized 404 response for a missing resource."""
     return jsonify(error=f"A keresett {kind} nem található."), 404
 
 
 def category_schema_ready(db):
+    """Check whether both category tables are present in the database."""
     tables = {
         row[0]
         for row in db.execute(
@@ -78,12 +85,14 @@ def category_schema_ready(db):
 
 @api.get("/health")
 def health():
+    """Return the API health status."""
     return jsonify(status="ok")
 
 
 # Items ---------------------------------------------------------------------
 @api.get("/items")
 def list_items():
+    """List items with total stock, optionally filtered by a search term."""
     search = request.args.get("q", "").strip()
     with database() as db:
         rows = db.execute(
@@ -101,6 +110,7 @@ def list_items():
 
 @api.get("/items/<int:item_id>")
 def get_item(item_id):
+    """Return an item with its per-storage stock and available categories."""
     with database() as db:
         row = db.execute(
             """SELECT i.id, i.name, i.description,
@@ -133,6 +143,7 @@ def get_item(item_id):
 
 @api.post("/items")
 def create_item():
+    """Create an item from the validated JSON request body."""
     data, error = json_object()
     if error:
         return error
@@ -153,6 +164,7 @@ def create_item():
 
 @api.patch("/items/<int:item_id>")
 def update_item(item_id):
+    """Update an item's name or description using supplied fields."""
     data, error = json_object()
     if error:
         return error
@@ -179,6 +191,7 @@ def update_item(item_id):
 
 @api.delete("/items/<int:item_id>")
 def delete_item(item_id):
+    """Delete an item and return 404 if the item does not exist."""
     with database() as db:
         cursor = db.execute("DELETE FROM item WHERE id = ?", (item_id,))
         if cursor.rowcount == 0:
@@ -189,6 +202,7 @@ def delete_item(item_id):
 # Storage hierarchy ---------------------------------------------------------
 @api.get("/storages")
 def list_storages():
+    """List storage locations as a hierarchy with readable full paths."""
     with database() as db:
         rows = db.execute(
             """WITH RECURSIVE tree(id, parent_id, name, description, path) AS (
@@ -207,6 +221,7 @@ def list_storages():
 
 @api.get("/storages/<int:storage_id>")
 def get_storage(storage_id):
+    """Return a storage location and the stock currently held there."""
     with database() as db:
         row = db.execute("SELECT id, parent_id, name, description FROM storage WHERE id = ?", (storage_id,)).fetchone()
         if row is None:
@@ -224,6 +239,7 @@ def get_storage(storage_id):
 
 @api.post("/storages")
 def create_storage():
+    """Create a storage location with an optional parent and description."""
     data, error = json_object()
     if error:
         return error
@@ -248,6 +264,7 @@ def create_storage():
 
 @api.patch("/storages/<int:storage_id>")
 def update_storage(storage_id):
+    """Update storage details while preventing invalid parent relationships."""
     data, error = json_object()
     if error:
         return error
@@ -290,6 +307,7 @@ def update_storage(storage_id):
 
 @api.delete("/storages/<int:storage_id>")
 def delete_storage(storage_id):
+    """Delete a storage location or return 404 when it is absent."""
     with database() as db:
         cursor = db.execute("DELETE FROM storage WHERE id = ?", (storage_id,))
         if cursor.rowcount == 0:
@@ -300,6 +318,7 @@ def delete_storage(storage_id):
 # Stock and movement journal ------------------------------------------------
 @api.get("/stock")
 def list_stock():
+    """List stock balances, optionally filtered by item and storage IDs."""
     item_id = request.args.get("item_id", type=int)
     storage_id = request.args.get("storage_id", type=int)
     with database() as db:
@@ -318,6 +337,7 @@ def list_stock():
 
 @api.get("/movements")
 def list_movements():
+    """List recent stock movements with optional filters and a bounded limit."""
     item_id = request.args.get("item_id", type=int)
     storage_id = request.args.get("storage_id", type=int)
     limit = request.args.get("limit", default=100, type=int)
@@ -342,6 +362,7 @@ def list_movements():
 
 @api.post("/movements")
 def create_movement():
+    """Create a validated stock movement and return the recorded movement."""
     data, error = json_object()
     if error:
         return error
@@ -390,6 +411,7 @@ def create_movement():
 # Categories ---------------------------------------------------------------
 @api.get("/categories")
 def list_categories():
+    """List categories with their item counts when the category schema exists."""
     with database() as db:
         if not category_schema_ready(db):
             return jsonify(error="Az adatbázis kategória-táblái még nincsenek létrehozva."), 503
@@ -403,6 +425,7 @@ def list_categories():
 
 @api.post("/categories")
 def create_category():
+    """Create a category after checking the category schema is available."""
     data, error = json_object()
     if error:
         return error
@@ -418,6 +441,7 @@ def create_category():
 
 @api.put("/items/<int:item_id>/categories")
 def set_item_categories(item_id):
+    """Replace the category assignments for an item with the supplied IDs."""
     data, error = json_object()
     if error:
         return error
@@ -447,6 +471,7 @@ def set_item_categories(item_id):
 
 @api.errorhandler(sqlite3.IntegrityError)
 def integrity_error(error):
+    """Translate SQLite integrity failures into localized API responses."""
     message = str(error)
     if "Nincs elegendo keszlet" in message:
         return jsonify(error="Nincs elegendő készlet a forrás-tárolóban."), 409
@@ -457,5 +482,6 @@ def integrity_error(error):
 
 @api.errorhandler(sqlite3.OperationalError)
 def operational_error(error):
+    """Log an SQLite operational failure and return a generic server error."""
     current_app.logger.exception("Warehouse API database error")
     return jsonify(error="Adatbázis-hiba történt."), 500

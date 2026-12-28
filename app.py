@@ -10,11 +10,13 @@ PATH = './'
 @app.route('/')
 @app.route('/<path:path>')
 def index(path=''):
+    """Render the main application page for the requested path."""
     print(f"Rendering page for path: {path}")
     return render_template('index.html')
 
 @app.route('/pages/<path:path>')
 def serve_page(path):
+    """Render a named page template, or return 404 if it does not exist."""
     print(f"Serving page for path: {path}")
     try:
         return render_template(f'pages/{path}.html')
@@ -23,11 +25,13 @@ def serve_page(path):
 
 @app.route('/test/<page>')
 def cameras(page):
+    """Render the template requested by the test route."""
     return render_template(page)
 
 
 @app.route('/image-upload', methods=['POST'])
 def save_image():
+    """Save the uploaded image in the configured upload directory."""
     f = request.files.get('kep');
     if f is None or f.filename == '':
         return jsonify(error='hiba')
