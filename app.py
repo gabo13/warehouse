@@ -1,8 +1,10 @@
 from flask import Flask, render_template, send_file, request, jsonify
 from os import path
 from subprocess import run
+from api import api as api_blueprint
 
 app = Flask(__name__)
+app.register_blueprint(api_blueprint)
 #PATH = '/data/data/com.termux/files/home/storage/shared/Pictures/termux'
 PATH = './'
 @app.route('/')

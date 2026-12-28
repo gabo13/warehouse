@@ -1,0 +1,18 @@
+<section class="storage-page">
+    <header class="storage-header">
+        <div>
+            <h1>Tárolók</h1>
+            <p>Tárolóhelyek hierarchikus áttekintése</p>
+        </div>
+        __STORAGE_COUNT__
+    </header>
+    __STORAGE_CONTENT__
+    <menu id="storage-context-menu" class="storage-context-menu" hidden>
+        <button type="button" data-storage-action="add-storage">Al-tároló hozzáadása</button>
+        <button type="button" data-storage-action="add-item">Új tárgy behelyezése</button>
+        <button type="button" data-storage-action="move-storage">Áthelyezés</button>
+        <button type="button" data-storage-action="rename-storage">Átnevezés</button>
+        <button type="button" class="storage-delete-action" data-storage-action="delete-storage">Törlés</button>
+    </menu>
+    <dialog id="storage-action-dialog" class="storage-action-dialog"></dialog>
+</section>

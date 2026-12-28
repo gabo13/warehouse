@@ -17,6 +17,254 @@ title {
 main {
     padding: 20px;
 }
+
+.storage-page {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.storage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.storage-header h1 {
+    margin: 0 0 6px;
+    color: #f2f2f2;
+    font-size: 1.65rem;
+}
+
+.storage-header p {
+    margin: 0;
+    color: #aaa;
+}
+
+.storage-count {
+    flex: none;
+    padding: 7px 11px;
+    border: 1px solid #505050;
+    border-radius: 999px;
+    color: #ddd;
+    font-size: 0.9rem;
+}
+
+.storage-tree {
+    max-height: 66.6667vh;
+    overflow-y: auto;
+    padding: 8px 10px;
+    border: 1px solid #484848;
+    border-radius: 10px;
+    background: #282828;
+}
+
+.storage-tree .jstree-anchor {
+    color: #e7e7e7;
+    line-height: 1.5;
+}
+
+.storage-tree .jstree-hovered {
+    background: #3a3a3a;
+    box-shadow: none;
+}
+
+.storage-tree .jstree-clicked {
+    background: #414b56;
+    box-shadow: none;
+}
+
+.storage-tree .jstree-children:not(.jstree-container-ul) {
+    margin-left: 12px;
+    padding-left: 12px;
+    border-left: 1px solid #737b85;
+}
+
+.storage-tree .jstree-node {
+    position: relative;
+    margin-left: 12px;
+}
+
+.storage-tree > .jstree-container-ul > .jstree-node {
+    margin-left: 0;
+}
+
+.storage-tree .jstree-children:not(.jstree-container-ul) > .jstree-node::before {
+    position: absolute;
+    top: 12px;
+    left: -12px;
+    width: 12px;
+    border-top: 1px solid #737b85;
+    content: "";
+}
+
+.storage-description {
+    margin: 0 0 5px 19px;
+    color: #aaa;
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.storage-state {
+    padding: 16px;
+    border: 1px solid #484848;
+    border-radius: 8px;
+    background: #282828;
+    color: #ccc;
+}
+
+.storage-error {
+    border-color: #8d4c4c;
+    color: #ffc2c2;
+}
+
+.storage-items {
+    margin-top: 20px;
+}
+
+.storage-items h2 {
+    margin: 0 0 10px;
+    color: #f2f2f2;
+    font-size: 1.2rem;
+}
+
+.storage-stock-list {
+    margin: 0;
+    padding: 0;
+    border: 1px solid #484848;
+    border-radius: 8px;
+    background: #282828;
+    list-style: none;
+}
+
+.storage-stock-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #414141;
+}
+
+.storage-stock-list li:last-child {
+    border-bottom: 0;
+}
+
+.storage-stock-list strong {
+    flex: none;
+    color: #9bd8c0;
+}
+
+.storage-context-menu {
+    position: fixed;
+    z-index: 20;
+    display: grid;
+    min-width: 210px;
+    margin: 0;
+    padding: 5px;
+    border: 1px solid #555;
+    border-radius: 8px;
+    background: #222;
+    box-shadow: 0 8px 24px #0009;
+    list-style: none;
+}
+
+.storage-context-menu[hidden] {
+    display: none;
+}
+
+.storage-context-menu button {
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #e7e7e7;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.storage-context-menu button:hover,
+.storage-context-menu button:focus-visible {
+    background: #3a3a3a;
+}
+
+.storage-context-menu .storage-delete-action {
+    color: #ff9a9a;
+}
+
+.storage-action-dialog {
+    width: min(460px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #555;
+    border-radius: 10px;
+    background: #292929;
+    color: #e7e7e7;
+}
+
+.storage-action-dialog::backdrop {
+    background: #0009;
+}
+
+.storage-action-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+}
+
+.storage-action-form h2 {
+    margin: 0;
+    color: #f2f2f2;
+    font-size: 1.2rem;
+}
+
+.storage-dialog-fields {
+    display: grid;
+    gap: 12px;
+}
+
+.storage-dialog-fields label {
+    display: grid;
+    gap: 5px;
+    color: #c9c9c9;
+}
+
+.storage-dialog-fields input,
+.storage-dialog-fields select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #5b5b5b;
+    border-radius: 5px;
+    background: #1f1f1f;
+    color: #f2f2f2;
+    font: inherit;
+}
+
+.storage-action-form footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.storage-action-form footer button {
+    padding: 8px 12px;
+    border: 1px solid #626262;
+    border-radius: 5px;
+    background: #383838;
+    color: #eee;
+    font: inherit;
+    cursor: pointer;
+}
+
+.storage-dialog-error {
+    margin: 0;
+    color: #ffaaaa;
+}
+
 nav {
     background-color: #333;
     color: #fff;
@@ -59,5 +307,11 @@ form {
         display: block;
         height: auto;
         margin: auto;
+    }
+    .storage-header {
+        align-items: flex-start;
+    }
+    .storage-header h1 {
+        font-size: 1.4rem;
     }
 }
