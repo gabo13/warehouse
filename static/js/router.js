@@ -12,6 +12,7 @@ const routes = {
 
 let currentPath = null;
 
+// Betölti az aktuális útvonal nézetét, és kezeli a kamera indítását/leállítását.
 export default async function router() {
     const path = window.location.pathname;
     const page = routes[path] || main;

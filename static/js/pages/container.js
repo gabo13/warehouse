@@ -1,3 +1,4 @@
+// Lekéri és visszaadja az új tároló oldal HTML-tartalmát.
 export default async function container() {
     console.log('Rendering container page');
     try {

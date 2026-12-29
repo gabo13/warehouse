@@ -1,3 +1,4 @@
+// Lekéri és visszaadja a kameraoldal HTML-tartalmát.
 export default async function camera() {
     console.log('Rendering camera page');
     try {
@@ -12,6 +13,7 @@ export default async function camera() {
 
 let stream = null;
 
+// Engedélyt kér a hátsó kamerához, megjeleníti az élőképet és kattintásra fotóz.
 export async function startCamera() {
     try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -34,6 +36,7 @@ export async function startCamera() {
     });
 }
 
+// Leállítja a kamera adatfolyamának összes sávját.
 export async function stopCamera() {
     if (stream) {
         const tracks = stream.getTracks();
@@ -43,6 +46,7 @@ export async function stopCamera() {
     }
 }
 
+// Fényképet készít az aktív kamerával, majd feltölti a szerverre.
 async function captureImage() {
     if (!stream) {
         console.info("Nincs aktív kamera stream.");
@@ -77,6 +81,7 @@ async function captureImage() {
     console.log(`Kép rögzítve (x${canvas.width},y${canvas.height})`);
     //alert("Kép rögzítve. Ellenőrizze a konzolt a részletekért.");
 }
+// Dátum- és időbélyegből képfájlnevet állít elő a megadott kiterjesztéssel.
 function generateFilename(kiterjesztes = 'jpg') {
     const most = new Date();
 

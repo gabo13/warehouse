@@ -1,3 +1,4 @@
+// Lekéri és visszaadja az új tárgy oldal HTML-tartalmát.
 export default async function item() {
     console.log('Rendering item page');
     try {

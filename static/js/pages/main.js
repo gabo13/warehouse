@@ -1,3 +1,4 @@
+// HTML-szöveggé alakítja az értéket, és kódolja a HTML-ben veszélyes karaktereket.
 function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (character) => ({
         '&': '&amp;',
@@ -8,6 +9,7 @@ function escapeHtml(value) {
     })[character]);
 }
 
+// A pozitív mennyiségű készletelemekből HTML-listát készít.
 function renderStock(stock) {
     const availableStock = stock.filter((entry) => Number(entry.quantity) > 0);
     if (availableStock.length === 0) {
@@ -19,6 +21,7 @@ function renderStock(stock) {
     `).join('')}</ul>`;
 }
 
+// JSON API-kérést küld, ellenőrzi a választ, majd visszaadja a választörzset.
 async function apiRequest(url, method = 'GET', body) {
     const response = await fetch(url, {
         method,
@@ -31,6 +34,7 @@ async function apiRequest(url, method = 'GET', body) {
     return payload;
 }
 
+// Megnyit egy űrlap párbeszédablakot, végrehajtja a megadott műveletet, és jelzi a hibákat.
 function showActionDialog(app, title, fields, action) {
     const dialog = app.querySelector('#storage-action-dialog');
     dialog.innerHTML = `<form class="storage-action-form">
@@ -62,14 +66,17 @@ function showActionDialog(app, title, fields, action) {
     form.querySelector('input, select, textarea')?.focus();
 }
 
+// HTML-mezőként formáz egy egyszerű szöveges vagy más típusú beviteli mezőt.
 function storageField(name, label, value = '', type = 'text', required = true) {
     return `<label>${escapeHtml(label)}<input name="${escapeHtml(name)}" type="${escapeHtml(type)}" value="${escapeHtml(value)}" ${required ? 'required' : ''}></label>`;
 }
 
+// HTML-mezőként formáz egy legördülő listát a megadott lehetőségekkel.
 function storageSelectField(name, label, options) {
     return `<label>${escapeHtml(label)}<select name="${escapeHtml(name)}" required>${options.map((option) => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`).join('')}</select></label>`;
 }
 
+// Fastruktúrává alakítja a tárolókat, és kiszámítja az alárendelt készletösszegeket.
 function makeTreeNodes(storages, stock) {
     const storageById = new Map(storages.map((storage) => [storage.id, storage]));
     const totals = new Map(storages.map((storage) => [storage.id, 0]));
@@ -99,6 +106,7 @@ function makeTreeNodes(storages, stock) {
     return roots;
 }
 
+// Inicializálja a tárolófát, betölti a kijelölt tároló adatait, és figyeli a változásokat.
 function installStorageTree(roots) {
     const app = document.querySelector('#app');
     if (!app) return;
@@ -165,6 +173,7 @@ function installStorageTree(roots) {
     if (existingTree) initialize(existingTree);
 }
 
+// Kijelöli a tárolófát, majd a megadott képernyőpozícióban megjeleníti a műveleti menüt.
 function openStorageMenu(app, tree, node, x, y) {
     tree.jstree('deselect_all');
     tree.jstree('select_node', node);
@@ -175,6 +184,7 @@ function openStorageMenu(app, tree, node, x, y) {
     menu.style.top = `${Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8))}px`;
 }
 
+// Egérrel és érintéssel elérhető tárolóműveleteket köt a felülethez.
 function installStorageMenuHandlers(app) {
     let pressTimer = null;
     let pressOrigin = null;
@@ -310,6 +320,7 @@ function installStorageMenuHandlers(app) {
     });
 }
 
+// Betölti a főoldal sablonját, a tárolókat és a készletet, majd előkészíti a tárolófát.
 export default async function main() {
     let template;
     try {
